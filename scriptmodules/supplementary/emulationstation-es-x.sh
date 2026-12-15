@@ -70,6 +70,10 @@ function build_emulationstation-es-x() {
 
 function install_emulationstation-es-x() {
     install_emulationstation
+    # Keep shipped translations next to the executable. LocaleES loads these
+    # first and overlays the user's INI files, so older user files cannot hide
+    # newly added translation keys. RetroPie copies md_ret_files on install.
+    md_ret_files+=('lang')
 }
 
 # ------------------------------------------------------------
