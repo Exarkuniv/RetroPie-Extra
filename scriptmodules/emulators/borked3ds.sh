@@ -12,9 +12,11 @@
 # https://raw.githubusercontent.com/Exarkuniv/RetroPie-Extra/master/LICENSE
 #
 
+#!/usr/bin/env bash
+
 rp_module_id="borked3ds"
 rp_module_desc="Borked3DS – Nintendo 3DS Emulator (Pi5 / x86_64: DTEAM-1 Vulkan / Pi4: gvx64 OpenGL-GLES)"
-rp_module_help="ROM Extensions: .3ds .cia .cxi"
+rp_module_help="ROM Extensions: .3ds .cci .cxi .app .3dsx .elf .axf"
 rp_module_licence="GPL3 https://github.com/DTEAM-1/Borked3DS-rpi"
 rp_module_repo=""
 rp_module_section="exp"
@@ -966,6 +968,15 @@ open('$sonic_eu_data/network_id.dat', 'wb').write(data)
 
 function configure_borked3ds() {
 
+    ################################
+    # v437: always write to configs/3ds, even when the module is installed as a port.
+    # RetroPie sets the config root to configs/ports for modules found in a
+    # scriptmodules/ports folder: emulators.cfg then went to configs/ports/3ds and
+    # runcommand found no launch line for the 3ds system (reported on the RetroPie forum).
+    # setConfigRoot "" is the documented way for a system module living in ports.
+    ################################
+    setConfigRoot ""
+
     mkRomDir "3ds"
 
     ################################
@@ -1005,7 +1016,13 @@ function configure_borked3ds() {
         sed -i '/^borked3ds_/d; /^borked3ds-pgo/d' "$_emucfg"
     fi
 
-    addSystem "3ds"
+    ################################
+    # v437: RetroPie's platforms.cfg has no 3ds entry, so addSystem "3ds" alone wrote an
+    # empty <fullname/> and an empty <extension> in es_systems.cfg (no game listed).
+    # Same extensions as the emulator's own game list (src/borked3ds_qt/game_list.cpp);
+    # .cia is not bootable. addSystem adds the uppercase variants itself.
+    ################################
+    addSystem "3ds" "Nintendo 3DS" ".3ds .cci .cxi .app .3dsx .elf .axf"
 
     ################################
     # PI4 STARTING SETTINGS (v398): OpenGL with GLES
